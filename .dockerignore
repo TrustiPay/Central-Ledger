@@ -7,3 +7,7 @@ __pycache__/
 venv/
 instance/
 .webassets-cache
+*.db
+.git/
+seed.py
+README.md

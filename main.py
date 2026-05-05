@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime
@@ -9,7 +10,7 @@ import hashlib
 app = FastAPI()
 Base = declarative_base()
 
-DATABASE_URL = "sqlite:///./ledger.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:////data/ledger.db")
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -131,3 +132,9 @@ def verify_ledger():
         computed_hash = generate_central_hash(previous_hash, tx_data)
         if computed_hash != tx.central_hash:
             return {"status": "FAILED", "error": f"Tampering detected at transaction {tx.tx_id}"}
+
+    return {"status": "OK"}
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
